@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ShoppingBag, Menu, X } from 'lucide-react';
+import { useBrandLogo } from './BrandLogoContext';
 import { useCart } from './Providers';
 
 const NAV_LINKS = [
@@ -16,6 +17,8 @@ const NAV_LINKS = [
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { itemCount } = useCart();
+  // Brand-kit logo first; the built-in one is the fallback.
+  const { light: logoUrl } = useBrandLogo();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -23,9 +26,9 @@ export default function Header() {
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.jpg"
+            src={logoUrl || '/logo.jpg'}
             alt="OneStopHub"
-            className="h-12 w-auto rounded-full md:h-16"
+            className="h-12 w-auto max-w-[200px] rounded-full object-contain md:h-16"
           />
         </Link>
 

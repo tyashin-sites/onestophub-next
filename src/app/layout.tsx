@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Nunito_Sans } from 'next/font/google';
 import './globals.css';
+import { BrandLogoProvider } from '@/components/BrandLogoContext';
 import { Providers } from '@/components/Providers';
 
 // Self-hosted, preloaded, swap — replaces the render-blocking Google Fonts
@@ -21,6 +22,7 @@ const body = Nunito_Sans({
 });
 import LegalFooterBar from '@/components/LegalFooterBar';
 import { api } from '@/lib/api';
+import { getBrandKit } from '@/lib/brand-kit';
 import { SITE, siteUrl } from '@/lib/seo';
 import type { StoreInfo, ApiCategory } from '@/lib/types';
 
@@ -78,6 +80,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error('[layout] seed fetch failed:', err);
   }
 
+  const { logo } = await getBrandKit();
+
   return (
     // PERF: font CSS vars + inline base background on <html>/<body> so the
     // theme color paints on the very first frame (no white-flash filmstrip
@@ -111,7 +115,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         style={{ backgroundColor: '#FBF8F5' }}
       >
         <Providers initialStore={initialStore} initialCategories={initialCategories}>
-          {children}
+          <BrandLogoProvider logo={logo}>{children}</BrandLogoProvider>
           <LegalFooterBar />
         </Providers>
       </body>

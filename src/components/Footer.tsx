@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Instagram, Mail, Phone, MapPin } from 'lucide-react';
+import { useBrandLogo } from './BrandLogoContext';
 import { useCategories } from './Providers';
 import { getCategoryLandingHref } from '@/lib/category-routing';
 
@@ -13,6 +14,8 @@ import { getCategoryLandingHref } from '@/lib/category-routing';
  */
 export default function Footer() {
   const { categories } = useCategories();
+  // Dark ground: only the kit's dark-background logo; else the built-in round badge.
+  const { dark: logoUrl } = useBrandLogo();
 
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -21,9 +24,9 @@ export default function Footer() {
           <div className="md:col-span-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo.jpg"
+              src={logoUrl || '/logo.jpg'}
               alt="OneStopHub"
-              className="mb-4 h-20 w-20 rounded-full"
+              className={logoUrl ? 'mb-4 h-20 w-auto max-w-[200px] object-contain' : 'mb-4 h-20 w-20 rounded-full'}
             />
             <p className="text-sm leading-relaxed opacity-80">
               Your one-stop destination for unique gifts, accessories &amp; more. Making every

@@ -16,10 +16,11 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
-      // Tyashin-served product images live on the platform API host.
+      // Exact hosts only, never '**': with a wildcard /_next/image fetches and
+      // re-serves ANY https image from this domain (open proxy; VAPT 2026-10-27).
       { protocol: 'https' as const, hostname: 'website-api.tyashin.com' },
-      // Allow any HTTPS source — Tyashin generated images and external CDNs.
-      { protocol: 'https' as const, hostname: '**' },
+      { protocol: 'https' as const, hostname: '*.tyashin.com' },
+      { protocol: 'https' as const, hostname: '*.thridify.com' },
     ],
   },
   // Speed up CI deploys; the platform's typecheck/lint runs in `npm run lp` against the backend, not here.

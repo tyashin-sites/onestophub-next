@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import { api, ApiError } from '@/lib/api';
 import { pageMetadata } from '@/lib/seo';
 import type { BlogPost } from '@/lib/types';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const SITE_ORIGIN = 'https://www.1stophub.shop';
 
@@ -195,7 +196,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Footer />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { pageMetadata } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata = pageMetadata({
   title: 'FAQ',
@@ -97,7 +98,7 @@ export default async function FaqPage() {
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
         />
       )}
     </div>

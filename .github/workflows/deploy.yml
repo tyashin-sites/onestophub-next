@@ -61,6 +61,49 @@ jobs:
       - name: Build with OpenNext
         run: npx @opennextjs/cloudflare build
 
+      - name: Close direct access to the Worker
+        run: |
+          node <<'__TYASHIN_JS__'
+          const fs = require('fs');
+          const openNext = fs.existsSync('.open-next/worker.js');
+          const main = openNext ? '.open-next/worker.js' : 'dist/server/server.js';
+          if (!fs.existsSync(main)) {
+            console.log('::warning::No Worker found to guard, so direct workers.dev access stays open.');
+            process.exit(0);
+          }
+          const manifest = ['.open-next/server-functions/default/.next/prerender-manifest.json', '.next/prerender-manifest.json']
+            .find((f) => fs.existsSync(f));
+          const id = openNext && manifest ? JSON.parse(fs.readFileSync(manifest, 'utf8')).preview?.previewModeId : '';
+          if (openNext && !id) {
+            console.log('::warning::No preview id in the build, so direct workers.dev access stays open.');
+            process.exit(0);
+          }
+          fs.renameSync(main, main.replace(/[^/]+$/, 'site-worker.js'));
+          fs.writeFileSync(main, [
+            "import site from './site-worker.js';",
+            "export * from './site-worker.js';",
+            'const REFRESH_ID = ' + JSON.stringify(id) + ';',
+            'const allowed = (request, key) =>',
+            "  request.headers.get('x-tyashin-dispatch-key') === key ||",
+            "  (REFRESH_ID && request.headers.get('x-isr') === '1' && request.headers.get('x-prerender-revalidate') === REFRESH_ID);",
+            'export default {',
+            '  ...site,',
+            '  async fetch(request, env, ctx) {',
+            "    const key = (env.TYASHIN_DISPATCH_KEY || '').trim();",
+            '    if (key && !allowed(request, key)) {',
+            "      return new Response('This address is not public. Please use the address of the website.', {",
+            '        status: 403,',
+            "        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-tyashin-guard': 'refused' },",
+            '      });',
+            '    }',
+            '    return site.fetch(request, env, ctx);',
+            '  },',
+            '};',
+            '',
+          ].join('\n'));
+          console.log('Direct workers.dev access closed.');
+          __TYASHIN_JS__
+
       - name: Deploy to Workers
         id: deploy
         run: npx wrangler deploy
